@@ -21,6 +21,16 @@ static class Program
             return;
         }
 
+        // Handle --set-default flag
+        if (args.Length > 0 && args[0] == "--set-default")
+        {
+            BrowserRegistration.Register(Application.ExecutablePath);
+            bool ok = DefaultBrowserSetter.SetAsDefault();
+            Environment.ExitCode = ok ? 0 : 1;
+            Console.WriteLine(ok ? "VDRouter set as default browser." : "Failed to set as default browser.");
+            return;
+        }
+
         // Single instance enforcement
         const string mutexName = "Global\\VDRouter_SingleInstance";
         _mutex = new Mutex(true, mutexName, out bool createdNew);

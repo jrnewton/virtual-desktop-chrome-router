@@ -46,7 +46,7 @@ internal static class ChromeLauncher
         Process.Start(new ProcessStartInfo
         {
             FileName = chromePath,
-            Arguments = $"--new-tab \"{escapedUrl}\"",
+            Arguments = $"--no-default-browser-check --new-tab \"{escapedUrl}\"",
             UseShellExecute = false,
         });
 
@@ -60,7 +60,7 @@ internal static class ChromeLauncher
         Process.Start(new ProcessStartInfo
         {
             FileName = chromePath,
-            Arguments = $"--new-window \"{escapedUrl}\"",
+            Arguments = $"--no-default-browser-check --new-window \"{escapedUrl}\"",
             UseShellExecute = false,
         });
     }
@@ -108,7 +108,7 @@ internal static class ChromeLauncher
             Process.Start(new ProcessStartInfo
             {
                 FileName = chromePath,
-                Arguments = $"\"{escapedUrl}\"",
+                Arguments = $"--no-default-browser-check \"{escapedUrl}\"",
                 UseShellExecute = false,
             });
         }

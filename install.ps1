@@ -1,11 +1,10 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Installs VDRouter as a registered browser on this system.
+    Installs or uninstalls VDRouter as a registered browser.
 .DESCRIPTION
-    Builds VDRouter (if needed), copies it to a permanent location, registers it
-    as a browser handler, and optionally opens Default Apps settings so you can
-    set it as the default browser.
+    Copies a pre-built VDRouter to a permanent location, registers it as a
+    browser handler, and opens Default Apps settings. Run build.ps1 -Publish first.
 #>
 param(
     [switch]$Uninstall,
@@ -13,8 +12,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-
-$projectDir = Join-Path $PSScriptRoot "src\VDRouter"
 
 if ($Uninstall) {
     Write-Host "Uninstalling VDRouter..." -ForegroundColor Yellow
@@ -41,32 +38,33 @@ if ($Uninstall) {
     return
 }
 
-Write-Host "Building VDRouter..." -ForegroundColor Cyan
-Push-Location $projectDir
-try {
-    dotnet publish -c Release -r win-x64 --self-contained -o "$InstallDir"
-} finally {
-    Pop-Location
+# Check for published build
+$publishDir = Join-Path $PSScriptRoot "publish"
+$publishedExe = Join-Path $publishDir "VDRouter.exe"
+if (-not (Test-Path $publishedExe)) {
+    throw "No published build found. Run '.\build.ps1 -Publish' first."
 }
+
+# Copy to install location
+Write-Host "Installing to $InstallDir ..." -ForegroundColor Cyan
+Get-Process -Name VDRouter -ErrorAction SilentlyContinue | Stop-Process -Force
+if (-not (Test-Path $InstallDir)) {
+    New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
+}
+Copy-Item -Path "$publishDir\*" -Destination $InstallDir -Recurse -Force
 
 $exePath = Join-Path $InstallDir "VDRouter.exe"
 if (-not (Test-Path $exePath)) {
-    throw "Build failed: $exePath not found"
+    throw "Install failed: $exePath not found"
 }
 
+# Register and set as default browser
 Write-Host "Registering VDRouter as a browser..." -ForegroundColor Cyan
-# Run VDRouter briefly to self-register, then it will stay as tray app
-Start-Process -FilePath $exePath -ArgumentList "--register"
-Start-Sleep -Seconds 2
+Start-Process -FilePath $exePath -ArgumentList "--set-default" -Wait
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green
 Write-Host "  VDRouter installed successfully!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "To set as default browser:" -ForegroundColor Yellow
-Write-Host "  1. Open Windows Settings > Default Apps"
-Write-Host "  2. Select 'VDRouter' as the default browser"
-Write-Host ""
-Write-Host "Opening Default Apps settings..." -ForegroundColor Cyan
-Start-Process "ms-settings:defaultapps"
+Write-Host "Select 'VDRouter' as the default browser in the Settings window that opened." -ForegroundColor Yellow
