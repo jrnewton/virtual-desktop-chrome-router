@@ -17,6 +17,10 @@ x86/
 **/packages/
 *.nupkg
 
+## Packaging
+staging/
+VDRouter.zip
+
 ## VS Code
 .vs/
 

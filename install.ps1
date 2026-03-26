@@ -38,11 +38,13 @@ if ($Uninstall) {
     return
 }
 
-# Check for published build
+# Find VDRouter.exe — check same directory first (zip package), then publish/
+$localExe = Join-Path $PSScriptRoot "VDRouter.exe"
 $publishDir = Join-Path $PSScriptRoot "publish"
-$publishedExe = Join-Path $publishDir "VDRouter.exe"
-if (-not (Test-Path $publishedExe)) {
-    throw "No published build found. Run '.\build.ps1 -Publish' first."
+if (Test-Path $localExe) {
+    $publishDir = $PSScriptRoot
+} elseif (-not (Test-Path (Join-Path $publishDir "VDRouter.exe"))) {
+    throw "No VDRouter.exe found. Run '.\build.ps1 -Publish' first, or extract the zip package."
 }
 
 # Copy to install location
